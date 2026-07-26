@@ -6,7 +6,7 @@ Internal APM + KPI dashboard. Next.js App Router + Supabase Auth/Postgres. See `
 
 1. `npm install`
 2. Create a Supabase project.
-3. Run `supabase/migrations/0001_init.sql` against it (SQL editor or `supabase db push`).
+3. Run the `supabase/migrations/*.sql` files against it, in order (SQL editor or `supabase db push`).
 4. Copy `.env.example` to `.env.local` and fill in:
    - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` — Project Settings → API
    - `SUPABASE_SERVICE_ROLE_KEY` — same page, **server-only**, used for inviting/removing users

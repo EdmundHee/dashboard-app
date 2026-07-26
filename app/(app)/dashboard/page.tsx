@@ -1,5 +1,7 @@
 import { getDashboardMetrics } from "@/lib/dashboard-data";
+import { createClient } from "@/lib/supabase/server";
 import { StatTile } from "@/components/ui/stat-tile";
+import { UploadMetricsForm } from "./upload-metrics-form";
 
 const KPI_ICON_PATHS: Record<string, { bg: string; stroke: string; path: React.ReactNode }> = {
   "Active users": {
@@ -48,8 +50,10 @@ const KPI_ICON_PATHS: Record<string, { bg: string; stroke: string; path: React.R
   },
 };
 
-export default function DashboardPage() {
-  const { apm, kpi } = getDashboardMetrics();
+export default async function DashboardPage() {
+  const supabase = createClient();
+  const { apm, kpi } = await getDashboardMetrics(supabase);
+  const isEmpty = apm.length === 0 && kpi.length === 0;
 
   return (
     <>
@@ -58,53 +62,61 @@ export default function DashboardPage() {
           <h2 className="font-sans text-xl font-extrabold text-ink">Dashboard</h2>
           <div className="font-sans text-xs text-faint">Live status, at a glance</div>
         </div>
-        <span className="font-mono text-xs text-faint">Last updated 2 min ago</span>
+        <UploadMetricsForm />
       </div>
 
       <div className="flex-1 overflow-auto px-10 py-8">
-        <div className="mb-3.5 font-mono text-[11px] font-bold uppercase tracking-wide text-faint">
-          Application Performance
-        </div>
-        <div className="mb-8 flex gap-5">
-          {apm.map((m) => (
-            <StatTile key={m.label} metric={m} />
-          ))}
-        </div>
+        {isEmpty ? (
+          <div className="rounded-panel border border-border bg-card p-8 text-center font-sans text-sm text-faint">
+            No metrics yet. Upload a CSV to populate the dashboard.
+          </div>
+        ) : (
+          <>
+            <div className="mb-3.5 font-mono text-[11px] font-bold uppercase tracking-wide text-faint">
+              Application Performance
+            </div>
+            <div className="mb-8 flex gap-5">
+              {apm.map((m) => (
+                <StatTile key={m.label} metric={m} />
+              ))}
+            </div>
 
-        <div className="mb-3.5 font-mono text-[11px] font-bold uppercase tracking-wide text-faint">
-          Business KPIs
-        </div>
-        <div className="flex gap-5">
-          {kpi.map((m) => {
-            const cfg = KPI_ICON_PATHS[m.label];
-            return (
-              <StatTile
-                key={m.label}
-                metric={m}
-                icon={
-                  cfg && (
-                    <div
-                      className={`flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-[7px] ${cfg.bg}`}
-                    >
-                      <svg
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke={cfg.stroke}
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        {cfg.path}
-                      </svg>
-                    </div>
-                  )
-                }
-              />
-            );
-          })}
-        </div>
+            <div className="mb-3.5 font-mono text-[11px] font-bold uppercase tracking-wide text-faint">
+              Business KPIs
+            </div>
+            <div className="flex gap-5">
+              {kpi.map((m) => {
+                const cfg = KPI_ICON_PATHS[m.label];
+                return (
+                  <StatTile
+                    key={m.label}
+                    metric={m}
+                    icon={
+                      cfg && (
+                        <div
+                          className={`flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-[7px] ${cfg.bg}`}
+                        >
+                          <svg
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke={cfg.stroke}
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          >
+                            {cfg.path}
+                          </svg>
+                        </div>
+                      )
+                    }
+                  />
+                );
+              })}
+            </div>
+          </>
+        )}
       </div>
     </>
   );
